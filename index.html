@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>早读养小树 - 高级模式</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            max-width: 480px;
+            width: 100%;
+            position: relative;
+        }
+
+        h1 {
+            color: #2e7d32;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .mode-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            font-size: 14px;
+            color: #558b2f;
+        }
+
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: #e0e0e0;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.on {
+            background: #7cb342;
+        }
+
+        .toggle-slider {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-switch.on .toggle-slider {
+            transform: translateX(20px);
+        }
+
+        .target-setting {
+            background: #f1f8e9;
+            padding: 16px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        label {
+            color: #558b2f;
+            font-size: 14px;
+        }
+
+        input[type="range"] {
+            width: 160px;
+            height: 6px;
+            border-radius: 3px;
+            background: #c5e1a5;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #7cb342;
+            cursor: pointer;
+        }
+
+        .target-value {
+            font-weight: bold;
+            color: #33691e;
+            min-width: 30px;
+        }
+
+        .current-db {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .db-display {
+            font-size: 56px;
+            font-weight: bold;
+            color: #1b5e20;
+            line-height: 1;
+        }
+
+        .db-label {
+            font-size: 14px;
+            color: #689f38;
+            margin-top: 4px;
+        }
+
+        .tree-container {
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        /* 基础模式树 */
+        .tree-basic {
+            font-size: 120px;
+            transition: all 0.3s ease;
+            transform-origin: bottom center;
+            filter: grayscale(0.7);
+        }
+
+        .tree-basic.growing {
+            animation: grow 0.5s ease-out;
+        }
+
+        .tree-basic.healthy {
+            filter: grayscale(0);
+        }
+
+        @keyframes grow {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* 高级模式树 */
+        .tree-advanced {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: none;
+        }
+
+        .tree-advanced.active {
+            display: block;
+        }
+
+        .tree-trunk {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 120px;
+            background: linear-gradient(90deg, #5d4037 0%, #795548 50%, #5d4037 100%);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tree-crown {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 160px;
+            background: radial-gradient(circle, #7cb342 0%, #689f38 70%);
+            border-radius: 50%;
+            transition: all 0.5s ease;
+        }
+
+        .bird {
+            position: absolute;
+            font-size: 24px;
+            transition: all 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 10;
+        }
+
+        .bird.flying {
+            animation: flyAway 1.5s ease-out forwards;
+        }
+
+        .bird.returning {
+            animation: flyBack 1s ease-in forwards;
+        }
+
+        @keyframes flyAway {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(200px, -150px) scale(0.6);
+                opacity: 0;
+            }
+        }
+
+        @keyframes flyBack {
+            0% {
+                transform: translate(200px, -150px) scale(0.6);
+                opacity: 0;
+            }
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #f1f8e9;
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #689f38;
+            margin-top: 4px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .start-btn {
+            background: #7cb342;
+            color: white;
+        }
+
+        .start-btn:hover {
+            background: #689f38;
+        }
+
+        .stop-btn {
+            background: #ef5350;
+            color: white;
+        }
+
+        .stop-btn:hover {
+            background: #e53935;
+        }
+
+        .status {
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-size: 14px;
+        }
+
+        .status.success {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .status.warning {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+
+        .status.error {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="mode-toggle">
+            <span>高级模式</span>
+            <div class="toggle-switch" id="modeToggle" onclick="toggleMode()">
+                <div class="toggle-slider"></div>
+            </div>
+        </div>
+        
+        <h1>🌱 朗朗书声育森林</h1>
+        
+        <div class="target-setting">
+            <div class="setting-row">
+                <label>目标分贝</label>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <input type="range" id="targetRange" min="40" max="90" value="60">
+                    <span class="target-value" id="targetValue">60</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="current-db">
+            <div class="db-display" id="currentDb">--</div>
+            <div class="db-label">当前分贝</div>
+        </div>
+
+        <div class="tree-container">
+            <!-- 基础模式 -->
+            <div class="tree-basic" id="treeBasic">🌳</div>
+            
+            <!-- 高级模式 -->
+            <div class="tree-advanced" id="treeAdvanced">
+                <div class="tree-trunk"></div>
+                <div class="tree-crown" id="treeCrown"></div>
+                <div class="bird" style="bottom: 180px; left: 30%;" data-bird-id="1">🐦</div>
+                <div class="bird" style="bottom: 200px; left: 45%;" data-bird-id="2">🐦</div>
+                <div class="bird" style="bottom: 190px; left: 60%;" data-bird-id="3">🐦</div>
+                <div class="bird" style="bottom: 210px; left: 35%;" data-bird-id="4">🦅</div>
+                <div class="bird" style="bottom: 170px; left: 55%;" data-bird-id="5">🐦</div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="duration">0s</div>
+                <div class="stat-label">持续时间</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="points">0</div>
+                <div class="stat-label">成长积分</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="start-btn" id="startBtn" onclick="startListening()">开始朗读</button>
+            <button class="stop-btn" id="stopBtn" onclick="stopListening()" style="display: none;">停止</button>
+        </div>
+
+        <div class="status" id="status" style="display: none;"></div>
+    </div>
+
+    <script>
+        let audioContext, analyser, microphone, dataArray;
+        let isListening = false;
+        let isAdvancedMode = false;
+        let animationId;
+        let startTime = 0;
+        let totalPoints = 0;
+        let consecutiveSuccess = 0;
+        let flyingBirds = new Set();
+
+        const targetRange = document.getElementById('targetRange');
+        const targetValue = document.getElementById('targetValue');
+        const currentDb = document.getElementById('currentDb');
+        const treeBasic = document.getElementById('treeBasic');
+        const treeAdvanced = document.getElementById('treeAdvanced');
+        const treeCrown = document.getElementById('treeCrown');
+        const duration = document.getElementById('duration');
+        const points = document.getElementById('points');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const status = document.getElementById('status');
+        const modeToggle = document.getElementById('modeToggle');
+
+        targetRange.addEventListener('input', (e) => {
+            targetValue.textContent = e.target.value;
+        });
+
+        function toggleMode() {
+            isAdvancedMode = !isAdvancedMode;
+            modeToggle.classList.toggle('on');
+            
+            if (isAdvancedMode) {
+                treeBasic.style.display = 'none';
+                treeAdvanced.classList.add('active');
+                resetBirds();
+                showStatus('高级模式已开启，小鸟们来陪读了！', 'success');
+            } else {
+                treeBasic.style.display = 'block';
+                treeAdvanced.classList.remove('active');
+                showStatus('已返回基础模式', 'warning');
+            }
+        }
+
+        function resetBirds() {
+            const birds = document.querySelectorAll('.bird');
+            birds.forEach(bird => {
+                bird.classList.remove('flying', 'returning');
+                flyingBirds.delete(bird.dataset.birdId);
+            });
+        }
+
+        async function startListening() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 512;
+                
+                microphone = audioContext.createMediaStreamSource(stream);
+                microphone.connect(analyser);
+                
+                dataArray = new Uint8Array(analyser.frequencyBinCount);
+                
+                isListening = true;
+                startTime = Date.now();
+                startBtn.style.display = 'none';
+                stopBtn.style.display = 'block';
+                showStatus(isAdvancedMode ? '高级模式运行中，小鸟们在等待你的声音！' : '麦克风已开启，开始大声朗读吧！', 'success');
+                
+                analyzeAudio();
+            } catch (error) {
+                showStatus('无法访问麦克风，请检查权限设置', 'error');
+                console.error('麦克风错误:', error);
+            }
+        }
+
+        function stopListening() {
+            isListening = false;
+            if (animationId) cancelAnimationFrame(animationId);
+            if (audioContext) audioContext.close();
+            
+            startBtn.style.display = 'block';
+            stopBtn.style.display = 'none';
+            showStatus('已停止', 'warning');
+            resetBirds();
+        }
+
+        function analyzeAudio() {
+            if (!isListening) return;
+            
+            analyser.getByteFrequencyData(dataArray);
+            
+            let sum = 0;
+            for (let i = 0; i < dataArray.length; i++) {
+                sum += dataArray[i];
+            }
+            const average = sum / dataArray.length;
+            const decibels = Math.round(20 + average * 0.6);
+            
+            currentDb.textContent = decibels;
+            
+            const target = parseInt(targetRange.value);
+            const isSuccess = decibels >= target;
+            
+            if (isSuccess) {
+                consecutiveSuccess++;
+                totalPoints += 1;
+                points.textContent = totalPoints;
+                
+                if (isAdvancedMode) {
+                    // 高级模式：触发小鸟飞走
+                    if (consecutiveSuccess % 8 === 0) {
+                        const birds = document.querySelectorAll('.bird:not(.flying)');
+                        if (birds.length > 0) {
+                            const randomBird = birds[Math.floor(Math.random() * birds.length)];
+                            flyAway(randomBird);
+                        }
+                    }
+                    // 树冠变得更茂盛
+                    treeCrown.style.transform = 'translateX(-50%) scale(' + (1 + Math.min(consecutiveSuccess * 0.02, 1.2)) + ')';
+                } else {
+                    // 基础模式：树变色+动画
+                    treeBasic.classList.add('healthy');
+                    if (consecutiveSuccess % 10 === 0) {
+                        treeBasic.classList.add('growing');
+                        setTimeout(() => treeBasic.classList.remove('growing'), 500);
+                    }
+                }
+            } else {
+                consecutiveSuccess = 0;
+                if (!isAdvancedMode) {
+                    treeBasic.classList.remove('healthy');
+                }
+            }
+            
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            duration.textContent = elapsed + 's';
+            
+            animationId = requestAnimationFrame(analyzeAudio);
+        }
+
+        function flyAway(birdElement) {
+            const birdId = birdElement.dataset.birdId;
+            if (flyingBirds.has(birdId)) return;
+            
+            flyingBirds.add(birdId);
+            birdElement.classList.add('flying');
+            
+            setTimeout(() => {
+                // 小鸟飞回
+                birdElement.classList.remove('flying');
+                birdElement.classList.add('returning');
+                
+                setTimeout(() => {
+                    birdElement.classList.remove('returning');
+                    flyingBirds.delete(birdId);
+                }, 1000);
+            }, 3000);
+        }
+
+        window.addEventListener('beforeunload', stopListening);
+    </script>
+</body>
+</html>
